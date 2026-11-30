@@ -68,11 +68,19 @@ df_flags_condos <-
 top_residential <- df_flags_res %>%
   group_by(township_code) %>%
   {
-    top_by_raw_price <- slice_max(., order_by = abs(sv_price_deviation), n = 30, with_ties = FALSE)
-    top_by_sqft <- slice_max(., order_by = abs(sv_price_per_sqft_deviation), n = 30, with_ties = FALSE)
+    top_by_raw_price <- slice_max(
+      .,
+      order_by = abs(sv_price_deviation), n = 30, with_ties = FALSE
+    )
+    top_by_sqft <- slice_max(
+      .,
+      order_by = abs(sv_price_per_sqft_deviation), n = 30, with_ties = FALSE
+    )
     bind_rows(top_by_raw_price, top_by_sqft)
   } %>%
-  arrange(desc(pmax(abs(sv_price_deviation), abs(sv_price_per_sqft_deviation)))) %>%
+  arrange(desc(
+    pmax(abs(sv_price_deviation), abs(sv_price_per_sqft_deviation))
+  )) %>%
   # De-duplicate overlap between raw price and sqft selections
   distinct(meta_sale_document_num, .keep_all = TRUE) %>%
   slice_head(n = 30) %>%
@@ -214,7 +222,8 @@ write_xlsx(
 
 # We make largely the same selections as above, but we
 # - widen the net to get more sales
-# - exclude the sales from the output that we have already supplied to valuations
+# - exclude the sales from the output that we have already supplied to
+#   valuations
 # - no longer group by township (to get a better signal on true problematic
 #   sales since we've already sent over the cream of the crop)
 # - - -
@@ -408,7 +417,10 @@ sort_data <- function(df) {
         sort_key = if_else(
           Class == "299" | is.na(sv_price_per_sqft_deviation),
           abs(sv_price_deviation),
-          pmax(abs(sv_price_deviation), abs(sv_price_per_sqft_deviation), na.rm = TRUE)
+          pmax(
+            abs(sv_price_deviation), abs(sv_price_per_sqft_deviation),
+            na.rm = TRUE
+          )
         )
       ) %>%
       arrange(desc(sort_key)) %>%
@@ -444,13 +456,22 @@ df_city_2025_condos <- df_city_2025 %>% filter(class == "299")
 city_top_res <- df_city_2025_res %>%
   group_by(township_code) %>%
   {
-    top_by_raw_price <- slice_max(., order_by = abs(sv_price_deviation), n = 300, with_ties = FALSE)
-    top_by_sqft <- slice_max(., order_by = abs(sv_price_per_sqft_deviation), n = 300, with_ties = FALSE)
+    top_by_raw_price <- slice_max(
+      .,
+      order_by = abs(sv_price_deviation), n = 300, with_ties = FALSE
+    )
+    top_by_sqft <- slice_max(
+      .,
+      order_by = abs(sv_price_per_sqft_deviation), n = 300, with_ties = FALSE
+    )
     bind_rows(top_by_raw_price, top_by_sqft)
   } %>%
   ungroup() %>%
   distinct(meta_sale_document_num, .keep_all = TRUE) %>%
-  mutate(sort_key = pmax(abs(sv_price_deviation), abs(sv_price_per_sqft_deviation), na.rm = TRUE)) %>%
+  mutate(sort_key = pmax(
+    abs(sv_price_deviation), abs(sv_price_per_sqft_deviation),
+    na.rm = TRUE
+  )) %>%
   filter(
     abs(sv_price_deviation) >= 1.3 |
       abs(sv_price_per_sqft_deviation) >= 1.3
@@ -476,7 +497,9 @@ add_ccrd_link_to_pin <- function(df, path) {
   link_col_idx <- which(names(df_with_link) == "CCRD Link")
 
   pins <- as.character(df_with_link$PIN)
-  urls <- paste0("https://crs.cookcountyclerkil.gov/Search/ResultByPin?id1=", pins)
+  urls <- paste0(
+    "https://crs.cookcountyclerkil.gov/Search/ResultByPin?id1=", pins
+  )
   formulas <- paste0('HYPERLINK("', urls, '","CCRD Link")')
 
   wb <- createWorkbook()
@@ -484,13 +507,25 @@ add_ccrd_link_to_pin <- function(df, path) {
   writeData(wb, "Sheet1", df_with_link, withFilter = TRUE)
 
   writeFormula(wb, "Sheet1", formulas, startCol = link_col_idx, startRow = 2)
-  link_style <- createStyle(fontColour = "#0563C1", textDecoration = "underline")
-  addStyle(wb, "Sheet1", link_style, rows = 2:(nrow(df_with_link) + 1), cols = link_col_idx, gridExpand = TRUE)
+  link_style <- createStyle(
+    fontColour = "#0563C1", textDecoration = "underline"
+  )
+  addStyle(
+    wb, "Sheet1", link_style,
+    rows = 2:(nrow(df_with_link) + 1), cols = link_col_idx, gridExpand = TRUE
+  )
 
   saveWorkbook(wb, path, overwrite = TRUE)
 }
 
 # Write output
-add_ccrd_link_to_pin(cleaned_south_2025_rest, "south_2025_rest_sales_third_round.xlsx")
-add_ccrd_link_to_pin(cleaned_south_2024_all, "south_2024_sales_third_round.xlsx")
-add_ccrd_link_to_pin(cleaned_city_2025_high_sig, "city_2025_high_outlier_significance_third_round.xlsx")
+add_ccrd_link_to_pin(
+  cleaned_south_2025_rest, "south_2025_rest_sales_third_round.xlsx"
+)
+add_ccrd_link_to_pin(
+  cleaned_south_2024_all, "south_2024_sales_third_round.xlsx"
+)
+add_ccrd_link_to_pin(
+  cleaned_city_2025_high_sig,
+  "city_2025_high_outlier_significance_third_round.xlsx"
+)

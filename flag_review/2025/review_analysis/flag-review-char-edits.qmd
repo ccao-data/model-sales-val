@@ -37,9 +37,10 @@ deviations <- run_query("flag-review-deviations.sql")
 ```
 
 ```{r}
-# The table stores a blank workbook cell as "no", this is to get a more complete
-# version of the analysis, since we don't store this information in the downstream athena tables,
-# and I was curious about them explicitly writing "no" vs leaving it blank
+# The table stores a blank workbook cell as "no", this is to get a more
+# complete version of the analysis, since we don't store this information in
+# the downstream athena tables, and I was curious about them explicitly writing
+# "no" vs leaving it blank
 s3 <- paws.storage::s3()
 bucket <- "ccao-data-raw-us-east-1"
 keys <- s3$list_objects_v2(Bucket = bucket, Prefix = "sale/flag_review/") |>
@@ -82,13 +83,16 @@ fields <- c(
 )
 changed_cols <- paste0(fields, "_changed")
 
-# One workbook is left out of every chart. This is because it pre-dates our data input change that switched from char change 1/0 to char change maj/min/0, so it is harder to compare
+# One workbook is left out of every chart. This is because it pre-dates our
+# data input change that switched from char change 1/0 to char change
+# maj/min/0, so it is harder to compare
 pilot_workbook <- "valuations_sale_review_2025-12-16.xlsx"
 
 pct <- function(x) sprintf("%.1f%%", 100 * x)
 num <- function(x) prettyNum(x, big.mark = ",")
 
-# 2025 review focused mainly on South with some of the highest SD sales from city
+# 2025 review focused mainly on South with some of the highest SD sales from
+# city
 triads <- c("South", "City")
 
 homes <- changes |>

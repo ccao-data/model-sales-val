@@ -12,9 +12,11 @@ pins AS (
     SELECT
         pin,
         MIN_BY(township_code, year) AS township_code,
-        ARRAY_SORT(ARRAY_AGG(card) FILTER (WHERE year = '2025'))
-        IS DISTINCT FROM ARRAY_SORT(ARRAY_AGG(card) FILTER (WHERE year = '2026'))
-            AS card_set_changed
+        (
+            ARRAY_SORT(ARRAY_AGG(card) FILTER (WHERE year = '2025'))
+            IS DISTINCT FROM
+            ARRAY_SORT(ARRAY_AGG(card) FILTER (WHERE year = '2026'))
+        ) AS card_set_changed
     FROM default.vw_card_res_char
     WHERE year IN ('2025', '2026')
         AND township_code IN (
@@ -86,18 +88,21 @@ card_changes AS (
 class_changes AS (
     SELECT
         pin,
-        MAX(class) FILTER (WHERE year = '2025')
-        IS DISTINCT FROM MAX(class) FILTER (WHERE year = '2026') AS class_changed
+        (
+            MAX(class) FILTER (WHERE year = '2025')
+            IS DISTINCT FROM MAX(class) FILTER (WHERE year = '2026')
+        ) AS class_changed
     FROM default.vw_pin_universe
     WHERE year IN ('2025', '2026')
     GROUP BY pin
 ),
 
+-- USING merges the pin columns into one, which ON would not do with SELECT *
 changes AS (
-    SELECT *
+    SELECT * -- noqa: RF02
     FROM pins
-    LEFT JOIN card_changes USING (pin)
-    LEFT JOIN class_changes USING (pin)
+    LEFT JOIN card_changes USING (pin) -- noqa: ST07
+    LEFT JOIN class_changes USING (pin) -- noqa: ST07
 ),
 
 trained AS (

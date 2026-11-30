@@ -1,4 +1,5 @@
----
+# All available hooks: https://pre-commit.com/hooks.html
+# R specific hooks: https://github.com/lorenzwalthert/precommit
 repos:
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.32.0
@@ -18,3 +19,25 @@ repos:
           - --fix
       # Formatter
       - id: ruff-format
+  - repo: https://github.com/lorenzwalthert/precommit
+    rev: 2e05db3fea9db1e0a8e3c84540219c7e0a0915ff # v0.4.3.9030
+    hooks:
+      - id: style-files
+        args: [--style_pkg=styler, --style_fun=tidyverse_style]
+        require_serial: true
+      - id: lintr
+      - id: parsable-R
+      - id: no-browser-statement
+      - id: no-debug-statement
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 3.1.0
+    hooks:
+      - id: sqlfluff-lint
+      - id: sqlfluff-fix
+  - repo: local
+    hooks:
+      - id: forbid-to-commit
+        name: Don't commit common R artifacts
+        entry: Cannot commit .Rhistory, .RData, .Rds or .rds.
+        language: fail
+        files: '\.(Rhistory|RData|Rds|rds)$'
