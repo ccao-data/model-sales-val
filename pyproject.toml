@@ -25,8 +25,6 @@ line-length = 79
 # Add isort to ruff linting
 extend-select = ["I"]
 
-# SQLFluff settings are copied from ccao-data/data-architecture, minus the
-# dbt-specific templater settings
 [tool.sqlfluff.core]
 dialect = "athena"
 exclude_rules = "ambiguous.column_count, structure.column_order, RF04, ST05"
