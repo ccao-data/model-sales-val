@@ -13,9 +13,6 @@
 #
 # Both groups rank sales the same way as the 2025 export: the larger of
 # abs(sv_price_deviation) and abs(sv_price_per_sqft_deviation).
-#
-# Sales already loaded into sale.flag_review are not dropped on purpose,
-# to check whether the flag_review uniqueness tests catch them.
 
 library(DBI)
 library(noctua)
