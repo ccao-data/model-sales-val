@@ -129,35 +129,19 @@ small_group <- df_ranked %>%
 # Group 2: high/low price deviation, split across townships
 # - - - - - - - - - - -
 
-# Each township gets a sample in proportion to its
-# number of sales
-high_low_budget <- MAX_SALES - nrow(small_group)
-
+# Take the same top share of every township's qualifying sales, sized
+# so the total fills the budget left after the small-group sales. Each
+# township's count rounds down, so the total can fall a few rows short.
 high_low_pool <- df_ranked %>%
-  filter(!(doc_no %in% small_group$doc_no))
-
-township_quotas <- high_low_pool %>%
-  count(township_code, name = "n_available") %>%
-  mutate(
-    share = pmin(
-      n_available,
-      high_low_budget * n_available / sum(n_available)
-    ),
-    n_selected = floor(share) + (
-      row_number(desc(share - floor(share))) <=
-        min(high_low_budget, sum(n_available)) - sum(floor(share))
-    )
-  )
+  anti_join(small_group, by = "doc_no")
 
 high_low <- high_low_pool %>%
-  inner_join(
-    select(township_quotas, township_code, n_selected),
-    by = "township_code"
-  ) %>%
-  group_by(township_code) %>%
-  filter(row_number(desc(sort_key)) <= n_selected) %>%
-  ungroup() %>%
-  select(-n_selected)
+  slice_max(
+    sort_key,
+    prop = (MAX_SALES - nrow(small_group)) / nrow(high_low_pool),
+    by = township_code,
+    with_ties = FALSE
+  )
 
 selected <- bind_rows(
   small_group %>% mutate(selection = "Small group"),
