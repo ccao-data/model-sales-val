@@ -5,7 +5,7 @@
 #
 # 1. Small-group sales: the sale's statistical group has <= 30 sales, so
 #    the model can't flag it as a price outlier, and it has no PTAX outlier
-#    flag. These sales go straight into the training data unreviewed.
+#    flag. These sales go straight into the training data
 #    They are selected first.
 # 2. High/low price deviation sales: the remaining budget, split across
 #    townships in proportion to each township's number of qualifying
