@@ -25,10 +25,6 @@ library(openxlsx)
 
 MAX_SALES <- 1000
 
-# Minimum deviation (in SDs) for either group. Lower than the model's 2.0
-# SD bound because a small group can't produce large deviations: with n
-# sales the largest possible deviation is (n - 1) / sqrt(n) SDs, about
-# 1.15 for n = 3 and 1.5 for n = 4. A 2.0 cutoff would hide most of them.
 MIN_DEVIATION <- 1.3
 
 # Matches classify_outliers() in src/utils.py, which suppresses price
