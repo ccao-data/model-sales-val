@@ -166,7 +166,6 @@ output <- selected %>%
     PIN = pin,
     `Sale Doc No` = doc_no,
     Address = address,
-    `CCRD Link` = "",
     `Township Name` = ccao::town_convert(township_code),
     `Sale Price` = as.numeric(sale_price),
     `Sale Date` = as.Date(sale_date),
@@ -188,24 +187,6 @@ writeData(
   wb, "Sheet1", output,
   withFilter = TRUE,
   headerStyle = createStyle(textDecoration = "bold")
-)
-
-# Link each PIN to its page on the Cook County Clerk's recordings site
-link_col <- which(names(output) == "CCRD Link")
-writeFormula(
-  wb, "Sheet1",
-  paste0(
-    'HYPERLINK("https://crs.cookcountyclerkil.gov/Search/ResultByPin?id1=',
-    output$PIN, '", "CCRD Link")'
-  ),
-  startCol = link_col,
-  startRow = 2
-)
-addStyle(
-  wb, "Sheet1",
-  createStyle(fontColour = "#0563C1", textDecoration = "underline"),
-  rows = 2:(nrow(output) + 1),
-  cols = link_col
 )
 
 addStyle(
