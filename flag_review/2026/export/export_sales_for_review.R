@@ -129,9 +129,8 @@ small_group <- df_ranked %>%
 # Group 2: high/low price deviation, split across townships
 # - - - - - - - - - - -
 
-# Take the same top share of every township's qualifying sales, sized
-# so the total fills the budget left after the small-group sales. Each
-# township's count rounds down, so the total can fall a few rows short.
+# Fill the rest of the sales by taking the same percent of sales from
+# each township, largest deviations first.
 high_low_pool <- df_ranked %>%
   anti_join(small_group, by = "doc_no")
 
