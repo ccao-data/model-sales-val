@@ -94,11 +94,13 @@ df_flags <- dbGetQuery(
 # Rank every sale once
 df_ranked <- df_flags %>%
   mutate(
-    sort_key = pmax(
-      abs(sv_price_deviation),
-      abs(sv_price_per_sqft_deviation),
-      na.rm = TRUE
-    )
+    largest_deviation = if_else(
+      coalesce(abs(sv_price_per_sqft_deviation), 0) >
+        coalesce(abs(sv_price_deviation), 0),
+      sv_price_per_sqft_deviation,
+      sv_price_deviation
+    ),
+    sort_key = abs(largest_deviation)
   ) %>%
   filter(!is.na(sort_key), sort_key >= MIN_DEVIATION) %>%
   arrange(desc(sort_key)) %>%
@@ -135,7 +137,12 @@ high_low <- high_low_pool %>%
 
 selected <- bind_rows(
   small_group %>% mutate(selection = "Small group"),
-  high_low %>% mutate(selection = "High/low deviation")
+  high_low %>%
+    mutate(
+      selection = if_else(
+        largest_deviation > 0, "High deviation", "Low deviation"
+      )
+    )
 ) %>%
   arrange(desc(sort_key))
 
