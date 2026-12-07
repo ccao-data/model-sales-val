@@ -99,8 +99,7 @@ df_flags <- dbGetQuery(
   "
 )
 
-# Rank every sale once. Multi-PIN sales appear once per PIN, so keep one
-# row per doc_no, as the 2025 export did.
+# Rank every sale once
 df_ranked <- df_flags %>%
   mutate(
     sort_key = pmax(
@@ -153,7 +152,6 @@ stopifnot(
   !anyDuplicated(selected$doc_no)
 )
 
-# Summary for the console. The selection column isn't in the workbook.
 print(count(selected, selection))
 print(count(selected, township = ccao::town_convert(township_code), selection))
 
