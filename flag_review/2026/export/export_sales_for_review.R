@@ -44,7 +44,6 @@ AWS_ATHENA_CONN_NOCTUA <- dbConnect(
 # - sv_run_id was renamed to flag_run_id (data-architecture#977), and the
 #   join now also matches on flag version
 # - sale.group_mean is joined to get the size of the sale's group
-# - condos are all of 297/299/399, not just 299
 df_flags <- dbGetQuery(
   conn = AWS_ATHENA_CONN_NOCTUA,
   "
@@ -121,8 +120,8 @@ small_group <- df_ranked %>%
 # Group 2: high/low price deviation, split across townships
 # - - - - - - - - - - -
 
-# Fill the rest of the sales by taking the same percent of sales from
-# each township, largest deviations first.
+# Add in the non-min-group sales, proportionally from each township
+# using high SD sales
 high_low_pool <- df_ranked %>%
   anti_join(small_group, by = "doc_no")
 
