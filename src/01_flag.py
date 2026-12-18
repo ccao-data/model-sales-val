@@ -138,7 +138,11 @@ for tri in constants.INPUTS["run_tri"]:
                     bins, labels = create_bins_and_labels(col["bins"])
                     new_col_name = f"{col['column']}_bin"
                     df_filtered[new_col_name] = pd.cut(
-                        df_filtered[col["column"]], bins=bins, labels=labels
+                        df_filtered[col["column"]],
+                        bins=bins,
+                        labels=labels,
+                        # To allow values of 0 to be included in the grouping
+                        include_lowest=True,
                     )
                     transformed_columns.append(new_col_name)
             else:
