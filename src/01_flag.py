@@ -268,9 +268,11 @@ if constants.INPUTS["manual_update"] is True:
             existing_max_version, on="meta_sale_document_num", how="left"
         )
         .assign(
-            version=lambda x: x["existing_version"]
-            .apply(lambda y: y + 1 if pd.notnull(y) else 1)
-            .astype(int)
+            version=lambda x: (
+                x["existing_version"]
+                .apply(lambda y: y + 1 if pd.notnull(y) else 1)
+                .astype(int)
+            )
         )
         .drop(columns=["existing_version"])
     )

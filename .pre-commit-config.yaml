@@ -2,19 +2,19 @@
 # R specific hooks: https://github.com/lorenzwalthert/precommit
 repos:
   - repo: https://github.com/adrienverge/yamllint
-    rev: v1.32.0
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530 # v1.38.0
     hooks:
       - id: yamllint
   - repo: https://github.com/syntaqx/git-hooks
-    rev: v0.0.18
+    rev: a3b888f92cd5b40b270c9a9752181fdc1717cbe5 # v0.0.18
     hooks:
       - id: shellcheck
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.13.0
+    rev: v0.17.8 # Immutable
     hooks:
       # Python linter. Ruff recommends running this before the formatter to
       # avoid conflicts when using the --fix flag
-      - id: ruff
+      - id: ruff-check
         args:
           - --fix
       # Formatter
@@ -30,7 +30,7 @@ repos:
       - id: no-browser-statement
       - id: no-debug-statement
   - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 0a7c698408dc56e5efcbe37edc1ec23c782c003b # 4.5.0
+    rev: 5e6c6e8b3ad21f038c1b5c6233f09b55a990140b # 4.6.1
     hooks:
       - id: sqlfluff-lint
       - id: sqlfluff-fix

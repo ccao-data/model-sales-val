@@ -60,9 +60,15 @@ def add_rolling_window(df, num_months):
         # Tag original observations
         .assign(
             original_observation=lambda df: (
-                df["meta_sale_date"].dt.month == df["rolling_window"].dt.month
+                (
+                    df["meta_sale_date"].dt.month
+                    == df["rolling_window"].dt.month
+                )
+                & (
+                    df["meta_sale_date"].dt.year
+                    == df["rolling_window"].dt.year
+                )
             )
-            & (df["meta_sale_date"].dt.year == df["rolling_window"].dt.year)
         )
         # Simplify to month level
         .assign(
@@ -72,9 +78,11 @@ def add_rolling_window(df, num_months):
         .loc[lambda df: df["rolling_window"] <= max_date.to_period("M")]
         # Back to float for flagging script
         .assign(
-            rolling_window=lambda df: df["rolling_window"]
-            .apply(lambda x: x.strftime("%Y%m"))
-            .astype(int),
+            rolling_window=lambda df: (
+                df["rolling_window"]
+                .apply(lambda x: x.strftime("%Y%m"))
+                .astype(int)
+            ),
             meta_sale_price_original=lambda df: df["meta_sale_price"],
         )
     )
@@ -218,8 +226,7 @@ def classify_outliers(df, stat_groups: list, min_threshold):
     def fill_outlier_reasons(row):
         reasons_added = set()  # Set to track reasons already added
 
-        for reason_ind_col in outlier_type_crosswalk:
-            current_reason = outlier_type_crosswalk[reason_ind_col]
+        for reason_ind_col, current_reason in outlier_type_crosswalk.items():
             # Add a check to ensure that only specific reasons are added if _merge is not 'both'
             if (
                 reason_ind_col in row
@@ -360,9 +367,9 @@ def finish_flags(df, start_date, manual_update, sales_to_write_filter):
     # Control flow for incorporating versioning
     dynamic_assignment = {
         "run_id": run_id,
-        "rolling_window": lambda df: pd.to_datetime(
-            df["rolling_window"], format="%Y%m"
-        ).dt.date,
+        "rolling_window": lambda df: (
+            pd.to_datetime(df["rolling_window"], format="%Y%m").dt.date
+        ),
     }
 
     if not manual_update:
