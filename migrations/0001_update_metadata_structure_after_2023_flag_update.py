@@ -77,18 +77,22 @@ dfs_sale_flag = read_parquets_to_dfs("flag")
 dfs_sale_flag["2024-01-19_18:46-clever-boni"]["group"] = dfs_sale_flag[
     "2024-01-19_18:46-clever-boni"
 ]["group"].apply(
-    lambda value: value + "-res_all"
-    if value.count("_") == 2
-    else (value + "-condos" if value.count("_") == 1 else value)
+    lambda value: (
+        value + "-res_all"
+        if value.count("_") == 2
+        else (value + "-condos" if value.count("_") == 1 else value)
+    )
 )
 
 # Update res run
 dfs_sale_flag["2024-01-29_14:40-pensive-rina"]["group"] = dfs_sale_flag[
     "2024-01-29_14:40-pensive-rina"
 ]["group"].apply(
-    lambda value: value + "-res_single_family"
-    if "40_years" in value
-    else (value + "-res_multi_family" if "20_years" in value else value)
+    lambda value: (
+        value + "-res_single_family"
+        if "40_years" in value
+        else (value + "-res_multi_family" if "20_years" in value else value)
+    )
 )
 
 # Update new condos run
@@ -105,7 +109,7 @@ write_dfs_to_s3(dfs_sale_flag, os.getenv("AWS_BUCKET_SV"), "flag")
 # Change existing prod param table
 dfs_sale_parameter = read_parquets_to_dfs("parameter")
 
-dfs_sale_parameter["2024-01-19_18:46-clever-boni"].columns
+dfs_sale_parameter["2024-01-19_18:46-clever-boni"].columns  # noqa: B018 - Preserve historical attribute access.
 
 dfs_sale_parameter["2024-01-19_18:46-clever-boni"]["stat_groups"] = str(
     {
@@ -332,7 +336,7 @@ dfs_sale_parameter["2024-01-29_14:40-pensive-rina"] = dfs_sale_parameter[
     ]
 ]
 
-for key, value in dfs_sale_parameter.items():
+for key in dfs_sale_parameter:
     dfs_sale_parameter[key] = flg.modify_dtypes(dfs_sale_parameter[key])
 
 write_dfs_to_s3(dfs_sale_parameter, os.getenv("AWS_BUCKET_SV"), "parameter")
@@ -363,18 +367,24 @@ dfs_sale_group_mean["2024-01-29_14:40-pensive-rina"] = pd.read_parquet(
 # 'res_og_mansueto', 'condos_og_mansueto'
 dfs_sale_group_mean["2024-01-19_18:46-clever-boni"]["group"] = (
     dfs_sale_group_mean["2024-01-19_18:46-clever-boni"]["group"].apply(
-        lambda value: value + "-res_all"
-        if value.count("_") == 2
-        else (value + "-condos" if value.count("_") == 1 else value)
+        lambda value: (
+            value + "-res_all"
+            if value.count("_") == 2
+            else (value + "-condos" if value.count("_") == 1 else value)
+        )
     )
 )
 
 # Update res run
 dfs_sale_group_mean["2024-01-29_14:40-pensive-rina"]["group"] = (
     dfs_sale_group_mean["2024-01-29_14:40-pensive-rina"]["group"].apply(
-        lambda value: value + "-res_single_family"
-        if "40_years" in value
-        else (value + "-res_multi_family" if "20_years" in value else value)
+        lambda value: (
+            value + "-res_single_family"
+            if "40_years" in value
+            else (
+                value + "-res_multi_family" if "20_years" in value else value
+            )
+        )
     )
 )
 

@@ -290,11 +290,11 @@ def which_price(row: pd.Series, thresholds: dict, groups: tuple) -> str:
     if thresholds.get("sv_price_deviation").get(key) and thresholds.get(
         "sv_price_per_sqft_deviation"
     ).get(key):
-        s_std, *s_std_range = thresholds.get("sv_price_deviation").get(key)
+        _, *s_std_range = thresholds.get("sv_price_deviation").get(key)
         s_lower, s_upper = s_std_range
-        sq_std, *sq_std_range = thresholds.get(
-            "sv_price_per_sqft_deviation"
-        ).get(key)
+        _, *sq_std_range = thresholds.get("sv_price_per_sqft_deviation").get(
+            key
+        )
         sq_lower, sq_upper = sq_std_range
         if not between_two_numbers(
             row["sv_price_deviation"], s_lower, s_upper
@@ -343,7 +343,7 @@ def price_column(
 
     if condos:
         if thresholds.get("sv_price_deviation").get(key):
-            s_std, *s_std_range = thresholds.get("sv_price_deviation").get(key)
+            _, *s_std_range = thresholds.get("sv_price_deviation").get(key)
             s_lower, s_upper = s_std_range
 
             if row["sv_price_deviation"] > s_upper:
@@ -359,9 +359,7 @@ def price_column(
                 and thresholds.get("sv_cgdr_deviation").get(key)
             ):
                 # not every combo will have pct change info so we need this check
-                p_std, *p_std_range = thresholds.get("sv_cgdr_deviation").get(
-                    key
-                )
+                _, *p_std_range = thresholds.get("sv_cgdr_deviation").get(key)
 
                 p_lower, p_upper = p_std_range
                 if row[
@@ -375,10 +373,10 @@ def price_column(
         if thresholds.get("sv_price_deviation").get(key) and thresholds.get(
             "sv_price_per_sqft_deviation"
         ).get(key):
-            s_std, *s_std_range = thresholds.get("sv_price_deviation").get(key)
+            _, *s_std_range = thresholds.get("sv_price_deviation").get(key)
             s_lower, s_upper = s_std_range
 
-            sq_std, *sq_std_range = thresholds.get(
+            _, *sq_std_range = thresholds.get(
                 "sv_price_per_sqft_deviation"
             ).get(key)
             sq_lower, sq_upper = sq_std_range
@@ -402,9 +400,7 @@ def price_column(
                 and thresholds.get("sv_cgdr_deviation").get(key)
             ):
                 # not every combo will have pct change info so we need this check
-                p_std, *p_std_range = thresholds.get("sv_cgdr_deviation").get(
-                    key
-                )
+                _, *p_std_range = thresholds.get("sv_cgdr_deviation").get(key)
 
                 p_lower, p_upper = p_std_range
                 if row[
