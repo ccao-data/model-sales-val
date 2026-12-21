@@ -33,7 +33,7 @@ SMALL_GROUP_MAX_SALES <- 300
 
 EXPORTED_DIR <- "2026/temp_exported_workbooks"
 OUTPUT_PATHS <- sprintf(
-  "2026/export/city_2026_sales_for_review_second_round_%d.xlsx",
+  "2026/export/city_2026_sales_for_review_second_export_%d.xlsx",
   seq_along(WORKBOOK_SIZES)
 )
 
