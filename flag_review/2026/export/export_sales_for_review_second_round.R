@@ -31,16 +31,17 @@ SMALL_GROUP_MAX_SIZE <- 30
 # group
 SMALL_GROUP_MAX_SALES <- 300
 
-EXPORTED_DIR <- "2026/temp_exported_workbooks"
+FIRST_ROUND_PATH <- file.path(
+  "2026/temp_exported_workbooks",
+  "city_2026_sales_for_review_12_08_2026.xlsx"
+)
 OUTPUT_PATHS <- sprintf(
   "2026/export/city_2026_sales_for_review_second_export_%d.xlsx",
   seq_along(WORKBOOK_SIZES)
 )
 
-# Sales already sent for review
-sent_doc_nos <- list.files(EXPORTED_DIR, "\\.xlsx$", full.names = TRUE) %>%
-  lapply(read.xlsx, sep.names = " ") %>%
-  bind_rows() %>%
+# Sales already sent for review in the first round
+sent_doc_nos <- read.xlsx(FIRST_ROUND_PATH, sep.names = " ") %>%
   pull(`Sale Doc No`)
 stopifnot(length(sent_doc_nos) > 0, !anyNA(sent_doc_nos))
 
